@@ -362,20 +362,19 @@
     .insight-grid { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items:stretch; gap:16px; margin-bottom:22px; }
     .distribution-card { width:100%; min-width:0; min-height:300px; display:flex; flex-direction:column; }
     .distribution-card #caseDistribution, .distribution-card #executionDistribution, .distribution-card .bank-chart { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; }
-    .distribution-ring { width:min(100%, 160px); overflow:visible; }
-    .distribution-ring circle[data-status-filter] { cursor:pointer; }
-    .distribution-ring circle:focus-visible { outline:2px solid var(--navy-700); outline-offset:3px; }
-    .distribution-ring text { fill:var(--navy-900); font-size:15px; font-weight:700; text-anchor:middle; }
-    .distribution-card .insight-legend { justify-content:center; gap:6px; }
-    .distribution-card .insight-legend .btn { border-color:transparent; background:transparent; box-shadow:none; padding:4px 6px; min-height:32px; font-size:11px; }
+    .distribution-ring { display:block; width:min(100%, 320px); justify-self:center; align-self:start; overflow:visible; }
+    .distribution-ring [role="button"] { cursor:pointer; }
+    .distribution-ring [role="button"]:focus-visible { outline:2px solid var(--navy-700); }
+    .distribution-ring .ring-muted { opacity:.28; }
+    .distribution-ring .ring-label { fill:var(--ink); font-size:9px; text-anchor:middle; dominant-baseline:central; }
+    .distribution-ring .ring-selected .ring-label { font-weight:700; }
+    .distribution-ring .ring-value { fill:var(--navy-900); font-size:20px; font-weight:700; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
     .bank-chart-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:22px; }
     .bank-chart-grid .distribution-card { min-height:320px; }
     /* Shared grid rows align headings, chart centers and legends across cards. */
     .insight-grid > .insight, .bank-chart-grid > .distribution-card { grid-row:span 5; }
     .distribution-card { display:grid; grid-template-rows:subgrid; row-gap:0; }
     .distribution-card #caseDistribution, .distribution-card #executionDistribution, .distribution-card .bank-chart { display:contents; }
-    .distribution-card .distribution-ring { justify-self:center; align-self:start; width:min(100%, 160px); }
-    .distribution-card .insight-legend { align-self:start; }
     .distribution-card > .insight-note { align-self:start; }
 
     @media(max-width:1100px) { .bank-chart-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -383,7 +382,7 @@
     .insight { padding:20px; }
     .insight h2 { margin:0 0 4px; font-size:16px; color:var(--navy-900); }
     .insight-note { margin:0 0 14px; color:var(--muted); font-size:12px; }
-    .insight-list { display:grid; gap:8px; }
+    .insight-list { display:grid; gap:8px; max-height:min(360px,55vh); overflow-y:auto; }
     .insight-item { display:flex; align-items:center; gap:12px; padding:9px 0; border-top:1px solid var(--line); font-size:13px; }
     .insight-item time { color:var(--navy-700); font-weight:700; white-space:nowrap; }
     .insight-item span { min-width:0; overflow-wrap:anywhere; }
@@ -401,7 +400,7 @@
     .bank-stack-head strong { display:block; font-size:18px; } .bank-stack-head small { color:#dbe6ee; }
     .bank-stack-head .icon-btn { color:#fff; } .bank-stack-head .icon-btn:hover { color:#17364f; }
     .bank-stack-body { flex:1; min-height:0; padding:16px 20px; overflow:auto; }
-    .bank-stack-case { display:grid; grid-template-columns:minmax(130px,1fr) 1fr 1fr; gap:16px; padding:14px 0; border-top:1px solid var(--line); }
+    .bank-stack-case { display:grid; grid-template-columns:minmax(130px,1fr) 1fr 1fr auto; gap:16px; padding:14px 0; border-top:1px solid var(--line); }
     .bank-stack-case:first-of-type { border-top:0; }
     .bank-stack-stage { position:relative; height:clamp(19rem, 46vh, 28rem); overflow:hidden; border:1px solid var(--line); border-radius:16px; }
     .bank-stack-stage .bank-stack-card { position:absolute; inset:0; display:flex; flex-direction:column; margin:0; border:0; border-radius:0; box-shadow:none; }
@@ -415,12 +414,45 @@
     .bank-inline-case { display:grid; grid-template-columns:minmax(130px,1fr) 1fr 1fr; gap:16px; padding:12px 0; border-top:1px solid var(--line); }
     #bank-view-list table { min-width:520px; }
     @media(max-width:760px) { .bank-inline-case { grid-template-columns:1fr; } }
-    .insight-legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; font-size:12px; color:var(--muted); }
-    .insight-legend b { color:var(--ink); }
-    .insight-legend button[aria-pressed="true"] { outline:2px solid var(--navy-700); }
     .history-row { border-left:3px solid #b8cbd5; padding-left:14px; }
     .history-row.is-overdue { border-left-color:var(--red); background:var(--red-soft); }
-    .insight-legend i { display:inline-block; width:9px; height:9px; margin-right:5px; border-radius:50%; }
+    .history-row.history-day { position:relative; isolation:isolate; display:block; overflow:hidden; margin:10px 0; padding:0; border:0; border-radius:14px; color:#fff; }
+    .history-day-face { position:relative; z-index:1; display:grid; grid-template-columns:clamp(44px,12vw,80px) minmax(0,1fr); gap:clamp(8px,2vw,22px); padding:14px; background:var(--navy-900); touch-action:pan-y; user-select:none; transform:translateX(var(--swipe-offset,0px)); transition:transform .22s cubic-bezier(.2,.8,.3,1); }
+    .history-day-date { display:grid; justify-items:center; gap:3px; line-height:1; }
+    .case-detail-columns { display:grid; grid-template-columns:minmax(220px,1fr) minmax(0,1.6fr); align-items:start; gap:16px; }
+    .case-detail-fields { padding:20px; }
+    .case-detail-fields .detail-grid { grid-template-columns:minmax(0,1fr); gap:10px; }
+    .case-detail-history { min-width:0; }
+    .case-detail-history .gantt-summary { padding:12px 20px 0; }
+    .history-event-title { display:flex; align-items:center; font-size:.8rem; }
+    .history-event-title strong { min-width:0; font-size:.8rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .history-dot { display:inline-block; flex:0 0 8px; height:8px; margin-inline-end:6px; border-radius:50%; background:var(--history-status-color); }
+    .history-days-left { flex:none; margin-inline-start:4ch; color:var(--history-status-color); font-size:.75rem; white-space:nowrap; }
+    .history-month { margin:18px 0 8px; color:#727f89; font-size:.75rem; font-weight:650; letter-spacing:.08em; }
+    @media (max-width:760px) { .case-detail-columns { grid-template-columns:minmax(0,1fr); } }
+    .history-day-date strong { font-size:32px; font-variant-numeric:tabular-nums; }
+    .history-day-date span { font-size:12px; letter-spacing:.08em; color:#d7e0e6; }
+    .history-events { display:flex; gap:12px; overflow-x:auto; }
+    .history-event { position:relative; isolation:isolate; overflow:hidden; flex:0 0 min(280px,100%); min-width:0; border-radius:8px; overflow-wrap:anywhere; }
+    .history-event-face { padding:8px; height:100%; cursor:pointer; }
+    .history-day.is-dragging .history-day-face { transition:none; }
+    .history-event-face:focus-visible { outline:2px solid #83beff; outline-offset:-2px; }
+    .history-day[data-revealed] { --swipe-offset:-76px; }
+    .history-delete { position:absolute; inset:0 0 0 auto; width:76px; display:flex; gap:4px; align-items:center; justify-content:center; border:0; background:#b82f3e; color:#fff; font-size:.78rem; cursor:pointer; visibility:hidden; }
+    .history-delete svg { width:16px; height:16px; }
+    .history-day[data-revealed] .history-delete, .history-day.is-dragging .history-delete { visibility:visible; }
+    @media (prefers-reduced-motion:no-preference) {
+      .history-day:not([data-revealed]):not(.is-dragging) .history-delete { transition:visibility 0s .22s; pointer-events:none; }
+    }
+    @media (prefers-reduced-motion:reduce) { .history-day-face { transition:none; } }
+    .history-event + .history-event { border-left:1px solid #ffffff30; border-radius:0 8px 8px 0; }
+    .history-event .task-meta, .history-event .history-date { color:#d7e0e6; }
+    .history-event .icon-btn { color:#d7e0e6; }
+    .history-event .icon-btn:hover { color:var(--navy-900); }
+    .history-event.is-overdue .history-event-face { background:#713c42; }
+    #upcomingList { min-width:0; grid-template-columns:minmax(0,1fr); }
+    #upcomingList .insight-item { display:grid; grid-template-columns:auto minmax(0,1fr) auto; }
+    #upcomingList .insight-item span { white-space:normal; }
     .recovery-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
     .recovery-label { display:flex; justify-content:space-between; gap:10px; margin-bottom:8px; font-size:13px; }
     .recovery-track span { background:var(--green); }
@@ -466,7 +498,7 @@
         </header>
 
         <div class="insight-grid">
-          <section class="panel insight" aria-labelledby="upcomingTitle"><h2 id="upcomingTitle">近期工作节点</h2><p class="insight-note">每个普通案件最近的未来节点；日期为记录日期，不自动认定为法定期限。</p><div id="upcomingList" class="insight-list"></div></section>
+          <section class="panel insight" aria-labelledby="upcomingTitle"><h2 id="upcomingTitle">近期工作节点</h2><p class="insight-note">社会案件的当日及未来节点、即将开始的事项和当前期限；日期为记录日期，不自动认定为法定期限。</p><div id="upcomingList" class="insight-list" tabindex="0" role="region" aria-labelledby="upcomingTitle"></div></section>
           <section class="panel insight distribution-card" aria-labelledby="executionTitle"><h2 id="executionTitle">执行情况</h2><p class="insight-note">仅统计已判决或已调解案件；执行状态单选</p><div id="executionDistribution"></div></section>
           <section class="panel insight distribution-card" aria-labelledby="distributionTitle"><h2 id="distributionTitle">案件状态分布</h2><p class="insight-note">按案件状态统计</p><div id="caseDistribution"></div></section>
         </div>
@@ -487,14 +519,13 @@
           <div><button class="btn btn-sm" id="backToCases">← 返回社会案件</button><div class="eyebrow" style="margin-top:14px">CASE DETAILS</div><h1>案件信息</h1><p class="subtitle">点击字段编辑，离开字段后自动保存</p></div>
           <div class="head-actions"><button class="btn btn-primary" id="addStageBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span class="desktop-label">新增阶段</span></button></div>
         </header>
-        <div class="panel">
-          <div class="gantt-controls">
-            <div class="control-group"><div id="caseInfo"></div></div>
+        <div class="case-detail-columns">
+          <div class="panel case-detail-fields" id="caseInfo"></div>
+          <div class="panel case-detail-history">
             <div class="gantt-summary" id="ganttSummary"></div>
+            <div class="progress-tabs" hidden role="group" aria-label="进度视图"><button class="btn" id="timelineView" aria-pressed="true">时间线</button><button class="btn" id="ganttView" aria-pressed="false">甘特图</button></div>
+            <div class="gantt-shell" id="ganttShell"></div>
           </div>
-          <div class="progress-cards" id="progressCards"></div>
-          <div class="progress-tabs" hidden role="group" aria-label="进度视图"><button class="btn" id="timelineView" aria-pressed="true">时间线</button><button class="btn" id="ganttView" aria-pressed="false">甘特图</button></div>
-          <div class="gantt-shell" id="ganttShell"></div>
         </div>
       </section>
 
@@ -503,12 +534,12 @@
           <div><div class="eyebrow">BANK CASE DESK</div><h1>银行案件</h1><p class="subtitle">按所属银行、案件类型与被告案件分层管理</p></div>
           <div class="head-actions"><button class="btn btn-primary" id="addBankBatchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span class="desktop-label">新增业务分组</span></button></div>
         </header>
-        <section class="panel insight" style="margin-bottom:22px" aria-labelledby="bankUpcomingTitle"><h2 id="bankUpcomingTitle">近期工作节点</h2><p class="insight-note">各被告案件最近的临近节点；日期为记录日期，不自动认定为法定期限。</p><div id="bankUpcomingList" class="insight-list"></div></section>
+        <section class="panel insight" style="margin-bottom:22px" aria-labelledby="bankUpcomingTitle"><h2 id="bankUpcomingTitle">近期工作节点</h2><p class="insight-note">各被告案件最近的临近节点；日期为记录日期，不自动认定为法定期限。</p><div id="bankUpcomingList" class="insight-list" tabindex="0" role="region" aria-labelledby="bankUpcomingTitle"></div></section>
         <div class="bank-chart-grid">
           <section class="panel insight distribution-card"><h2>执行情况</h2><p class="insight-note">仅统计已判决或已调解案件</p><div class="bank-chart" id="bankExecutionChart"></div></section>
           <section class="panel insight distribution-card"><h2>案件状态分布</h2><p class="insight-note">状态可多选；环形占比按状态标记数计算</p><div class="bank-chart" id="bankStatusChart"></div></section>
-          <section class="panel insight distribution-card"><h2>标的回款</h2><p class="insight-note">逐案汇总，含超额回款</p><div class="bank-chart" id="bankPrincipalChart"></div></section>
-          <section class="panel insight distribution-card"><h2>律师费回款</h2><p class="insight-note">逐案汇总，含超额回款</p><div class="bank-chart" id="bankFeeChart"></div></section>
+          <section class="panel insight distribution-card"><h2>标的回款</h2><p class="insight-note">逐案汇总，含超额回款；不含撤诉案件</p><div class="bank-chart" id="bankPrincipalChart"></div></section>
+          <section class="panel insight distribution-card"><h2>律师费回款</h2><p class="insight-note">逐案汇总，含超额回款；不含撤诉案件</p><div class="bank-chart" id="bankFeeChart"></div></section>
         </div>
         <div class="bank-view active" id="bank-view-list">
           <div class="panel">
@@ -518,9 +549,17 @@
         </div>
       </section>
       <section class="page" id="page-bank-progress">
-        <header class="page-head"><div><button class="btn btn-sm" id="backToBank">← 返回银行案件</button><div class="eyebrow" style="margin-top:14px">BANK CASE TIMELINE</div><h1>案件信息与办案进度</h1><p class="subtitle">点击字段编辑，离开字段后自动保存</p></div><div class="head-actions"><button class="btn" id="bankCaseRecovery">回款管理</button></div></header>
-        <div id="bank-view-timeline">
-          <div class="panel"><div class="gantt-controls"><div class="control-group"><div id="bankCaseInfo"></div><label for="bankGanttSearch">查找案件</label><input class="field" id="bankGanttSearch" type="search" placeholder="输入银行、案件类型、被告、案号或经办人"><label for="bankGanttSelect" style="display:block;margin-top:10px">选择被告案件</label><select class="select" id="bankGanttSelect"></select></div><button class="btn btn-primary" id="addBankEventBtn">＋ 新增进度事件</button><div class="gantt-summary" id="bankGanttSummary"></div></div><div class="progress-cards" id="bankProgressCards"></div><div class="progress-tabs" hidden role="group" aria-label="银行案件进度视图"><button class="btn" id="bankTimelineView" aria-pressed="true">时间线</button><button class="btn" id="bankGanttView" aria-pressed="false">甘特图</button></div><div class="gantt-shell" id="bankGanttShell"></div></div>
+        <header class="page-head">
+          <div><button class="btn btn-sm" id="backToBank">← 返回银行案件</button><div class="eyebrow" style="margin-top:14px">CASE DETAILS</div><h1>案件信息</h1><p class="subtitle">点击字段编辑，离开字段后自动保存</p></div>
+          <div class="head-actions"><button class="btn" id="bankCaseRecovery">回款管理</button><button class="btn btn-primary" id="addBankEventBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span class="desktop-label">新增阶段</span></button></div>
+        </header>
+        <div class="case-detail-columns">
+          <div class="panel case-detail-fields" id="bankCaseInfo"></div>
+          <div class="panel case-detail-history">
+            <div class="gantt-summary" id="bankGanttSummary"></div>
+            <div class="progress-tabs" hidden role="group" aria-label="银行案件进度视图"><button class="btn" id="bankTimelineView" aria-pressed="true">时间线</button><button class="btn" id="bankGanttView" aria-pressed="false">甘特图</button></div>
+            <div class="gantt-shell" id="bankGanttShell"></div>
+          </div>
         </div>
       </section>
 
@@ -610,6 +649,7 @@
   <div class="drawer-backdrop" id="bankDrawer" aria-hidden="true"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="bankDrawerTitle"><div class="drawer-head"><div><div class="eyebrow">BANK BATCH DETAILS</div><h2 id="bankDrawerTitle">银行案件批次</h2></div><button class="icon-btn" data-close="bankDrawer" aria-label="关闭">✕</button></div><div class="drawer-body" id="bankDrawerBody"></div></aside></div>
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
+  <dialog id="historyDeleteDialog" class="panel" aria-labelledby="historyDeleteTitle"><form method="dialog" style="padding:16px"><h2 id="historyDeleteTitle">选择要删除的事件</h2><label for="historyDeleteChoice">当日事件</label><select class="select" id="historyDeleteChoice"></select><div class="actions" style="margin-top:16px"><button class="btn" value="cancel">取消</button><button class="btn btn-danger" value="delete">删除</button></div></form></dialog>
   <script>
     (() => {
       'use strict';
@@ -745,7 +785,7 @@
       function isBankEventOverdue(e) { return e.type === 'range' && isOverdue(e); }
       function averageProgress(c) { return c.stages.length ? Math.round(c.stages.reduce((sum,s) => sum + stageProgress(s),0) / c.stages.length) : 0; }
       function isOverdue(s) { return s.type === 'range' && s.end < todayISO() && s.status !== '已完成'; }
-      function nextSchedule(c) {
+      function scheduleEntries(c, includeFutureStarts=false) {
         const today = todayISO();
         const scheduleItems = Array.isArray(c.stages) ? c.stages : (Array.isArray(c.events) ? c.events : []);
         const events = scheduleItems.flatMap(s => {
@@ -753,12 +793,35 @@
             const daysLeft = Math.round((parseDate(s.start) - parseDate(today)) / DAY);
             return [{date:s.start, text:daysLeft === 0 ? `${s.name}（今日）` : `${s.name}（剩余 ${daysLeft} 天）`}];
           }
+          if (includeFutureStarts && s.type === 'range' && s.start > today) {
+            const daysLeft = Math.round((parseDate(s.start) - parseDate(today)) / DAY);
+            return [{date:s.start, text:`${s.name}（${daysLeft} 天后开始）`}];
+          }
           if (s.type !== 'range' || today < s.start || today > s.end) return [];
           const daysLeft = Math.round((parseDate(s.end) - parseDate(today)) / DAY);
           const reminder = daysLeft === 0 ? `${s.name}（今日到期）` : `${s.name}（剩余 ${daysLeft} 天）`;
           return [{date:s.end, text:reminder}];
         });
-        return events.sort((a,b) => a.date.localeCompare(b.date))[0] || null;
+        return events.sort((a,b) => a.date.localeCompare(b.date));
+      }
+      function nextSchedule(c) {
+        return scheduleEntries(c)[0] || null;
+      }
+      function timelineRows(events, renderEvent) {
+        const days = new Map();
+        for (const event of events) {
+          if (!days.has(event.start)) days.set(event.start, []);
+          days.get(event.start).push(event);
+        }
+        const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        const dates = [...days.keys()].sort((a,b)=>b.localeCompare(a));
+        const spansYears = dates[0]?.slice(0,4)!==dates.at(-1)?.slice(0,4);
+        return dates.map((date,index)=>{
+          const [year,month,day] = date.split('-');
+          const entries = days.get(date);
+          const divider = dates[index-1]?.slice(0,7)===date.slice(0,7) ? '' : `<h3 class="history-month">${months[Number(month)-1]}${spansYears?' '+year:''}</h3>`;
+          return divider + `<div class="history-row history-day"><div class="history-day-face"><time class="history-day-date" datetime="${date}" title="${formatDate(date)}" aria-label="${formatDate(date)}"><strong>${Number(day)}</strong><span>${months[Number(month)-1]}</span></time><div class="history-events"${entries.length>1?' tabindex="0" role="region" aria-label="同日事件，可左右滚动"':''}>${entries.map(renderEvent).join('')}</div></div><button class="history-delete" tabindex="-1" type="button">${icons.trash} 删除</button></div>`;
+        }).join('');
       }
       function badgeClass(status) { return status === '已结案' ? 'badge-done' : 'badge-active'; }
 
@@ -774,26 +837,72 @@
         if (currentBankDrawerId && findBankBatch(currentBankDrawerId)) renderBankDrawer(currentBankDrawerId);
       }
 
-      function distributionChart(groups,total,centerLabel,filterable,amounts=false,centerTotal=total) {
-        const display = value => amounts ? currency(value) : String(value);
-        const filterId=typeof filterable==='string'?filterable:'statusFilter';
-        const unit = amounts ? '' : ' 件';
+      function distributionChart(groups,total,centerLabel,filterable,amounts=false,centerTotal=total,selection='') {
+        const display=value=>amounts?currency(value):String(value);
+        if(filterable){
+          const bank=typeof filterable==='string'&&filterable.startsWith('bank');
+          const kind=String(filterable).endsWith('Execution')?'execution':'status';
+          if($(bank?'#bankFilterKind':'#socialFilterKind').value===kind){
+            selection=$(bank?'#bankChartFilter':'#statusFilter').value;
+          }
+        }
+        const visible=groups.filter(g=>g.count>0), cx=122, cy=82, radius=41, width=14;
+        const selected=visible.find(g=>g.name===selection);
+        const cap=100*width/(2*Math.PI*radius);
+        const minimum=cap+1.5;
+        const weights=visible.map(g=>Math.max(0,g.count/total*100-minimum));
+        const weightTotal=weights.reduce((sum,weight)=>sum+weight,0);
         let offset=0;
-        const visible=groups.filter(g=>g.count);
-        const arcs=visible.map(g=>{
-          const share=g.count/total*100, start=offset;
-          offset+=share;
-          const width=visible.length===1?12:Math.min(12,share*Math.PI*90/100*.65);
-          const cap=width/(Math.PI*90)*100;
-          const gap=visible.length===1?0:Math.min(0.8,share*.15);
-          const dash=visible.length===1?100:Math.max(0.001,share-cap-gap);
-          return `<circle cx="60" cy="60" r="45" pathLength="100" fill="none" stroke="${g.color}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${dash} ${100-dash}" stroke-dashoffset="${-(start+(share-dash)/2)}" transform="rotate(-90 60 60)" ${filterable?`data-status-filter="${g.name}" role="button" tabindex="0" aria-label="筛选${g.name}，${g.count}件"`:''}><title>${g.name}：${display(g.count)}${unit}（${Math.round(share)}%）</title></circle>`;
+        const segments=visible.map((g,i)=>{
+          const length=visible.length===1?100:minimum+(100-minimum*visible.length)*weights[i]/weightTotal;
+          const middle=offset+length/2;
+          offset+=length;
+          const angle=middle*Math.PI/50-Math.PI/2;
+          return {g,length,middle,x:cx+Math.cos(angle)*(radius+width/2),y:cy+Math.sin(angle)*(radius+width/2),right:Math.cos(angle)>=0};
+        });
+        for(const right of [false,true]){
+          const side=segments.filter(segment=>segment.right===right).sort((a,b)=>a.y-b.y);
+          side.forEach((segment,i)=>{
+            const previous=side[i-1]?.labelY??-8;
+            segment.labelY=Math.max(previous+21,Math.min(segment.y,156-21*(side.length-1-i)));
+          });
+        }
+        const key=filterable?'data-status-filter':'data-ring-value';
+        const controls=(g,part)=>`${key}="${g.name}" data-ring-part="${part}" role="button" tabindex="${part==='arc'?0:-1}" aria-pressed="${g===selected}" aria-label="${g.name} ${display(g.count)}"`;
+        const style=g=>g===selected?'ring-selected':selected?'ring-muted':'';
+        const arcs=segments.map(({g,length,middle})=>{
+          const attributes=`class="${style(g)}" ${controls(g,'arc')}`;
+          const title=`<title>${g.name}：${display(g.count)}${amounts?'':' 件'}（${Math.round(g.count/total*100)}%）</title>`;
+          const angle=middle*Math.PI/50-Math.PI/2;
+          const outer=radius+width/2, inner=radius-width/2, corner=width*.28;
+          const halfSpan=(length-1.5)*Math.PI/100;
+          const start=angle-halfSpan, end=angle+halfSpan;
+          const outerTrim=Math.min(corner/outer,halfSpan/2);
+          const innerTrim=Math.min(corner/inner,halfSpan/2);
+          const point=(r,a)=>`${cx+r*Math.cos(a)} ${cy+r*Math.sin(a)}`;
+          const outerLarge=end-start-2*outerTrim>Math.PI?1:0;
+          const innerLarge=end-start-2*innerTrim>Math.PI?1:0;
+          const path=[
+            `M ${point(outer,start+outerTrim)} A ${outer} ${outer} 0 ${outerLarge} 1 ${point(outer,end-outerTrim)}`,
+            `Q ${point(outer,end)} ${point(outer-corner,end)} L ${point(inner+corner,end)}`,
+            `Q ${point(inner,end)} ${point(inner,end-innerTrim)} A ${inner} ${inner} 0 ${innerLarge} 0 ${point(inner,start+innerTrim)}`,
+            `Q ${point(inner,start)} ${point(inner+corner,start)} L ${point(outer-corner,start)}`,
+            `Q ${point(outer,start)} ${point(outer,start+outerTrim)} Z`
+          ].join(' ');
+          return `<path d="${path}" fill="${g.color}" ${attributes}>${title}</path>`;
         }).join('');
-        return `<svg class="distribution-ring" viewBox="0 0 120 120" role="group" aria-label="${centerLabel}分布">${arcs}<text x="60" y="58" ${amounts?'style="font-size:9px"':''}>${display(centerTotal)}</text><text x="60" y="74" style="font-size:8px;font-weight:400;fill:var(--muted)">${centerLabel}</text></svg><div class="insight-legend">${groups.map(g=>filterable?`<button class="btn btn-sm" data-status-filter="${g.name}" aria-pressed="${(filterId==='socialExecution'?$('#socialFilterKind').value==='execution'&&$('#statusFilter').value===g.name:filterId==='bankExecution'?$('#bankFilterKind').value==='execution'&&$('#bankChartFilter').value===g.name:filterId==='bankStatus'?$('#bankFilterKind').value==='status'&&$('#bankChartFilter').value===g.name:$('#socialFilterKind').value==='status'&&$('#statusFilter').value===g.name)}"><i aria-hidden="true" style="background:${g.color}"></i>${g.name} ${g.count}</button>`:`<span><i aria-hidden="true" style="background:${g.color}"></i>${g.name} ${display(g.count)}</span>`).join('')}</div>`;
+        const labels=segments.map(({g,x,y,right,labelY})=>{
+          const labelWidth=g.name.length*9+5, edge=right?176:68;
+          const left=right?edge:edge-labelWidth, textX=left+labelWidth/2;
+          return `<g class="${style(g)}" ${controls(g,'label')}><line x1="${x}" y1="${y}" x2="${edge}" y2="${labelY}" stroke="${g.color}" stroke-opacity=".45"/><rect x="${left}" y="${labelY-8}" width="${labelWidth}" height="16" rx="8" fill="${g.color}" fill-opacity="${g===selected ? .25 : .13}"/><text class="ring-label" x="${textX}" y="${labelY}">${g.name}</text></g>`;
+        }).join('');
+        const value=display(selected?.count??centerTotal).replace(/^¥/,'');
+        const size=Math.min(20,100/Math.max(1,value.length));
+        return `<svg class="distribution-ring" viewBox="0 0 244 164" role="group" aria-label="${centerLabel}分布">${arcs}${labels}<text class="ring-value" x="${cx}" y="${cy}" style="font-size:${size}px" data-ring-center>${value}</text></svg>`;
       }
 
       function renderInsights() {
-        const upcoming=cases.filter(c=>c.caseStatuses.includes('办理中')).map(c=>({c,next:nextSchedule(c)})).filter(x=>x.next).sort((a,b)=>a.next.date.localeCompare(b.next.date));
+        const upcoming=cases.flatMap(c=>scheduleEntries(c,true).map(next=>({c,next}))).sort((a,b)=>a.next.date.localeCompare(b.next.date));
         const missing=cases.filter(c=>c.caseStatuses.includes('办理中')&&!c.stages.length).length;
         const groupsByDate=[['今天',0,0],['未来 7 天',1,7],['更晚',8,Infinity]];
         $('#upcomingList').innerHTML=(upcoming.length?groupsByDate.map(([label,min,max])=>{const items=upcoming.filter(({next})=>{const days=Math.round((parseDate(next.date)-parseDate(todayISO()))/DAY);return days>=min&&days<=max;});return items.length?`<strong>${label}</strong>`+items.map(({c,next})=>`<div class="insight-item"><time datetime="${esc(next.date)}">${formatDate(next.date)}</time><span>${esc(next.text)} · ${shown(c.client, '未填写委托人')}</span><button class="icon-btn" data-insight-case="${esc(c.id)}" aria-label="查看案件详情" title="查看案件详情">${icons.eye}</button></div>`).join(''):'';}).join(''):'<p class="insight-note">暂无未来节点</p>')+`<p class="insight-note">${missing} 宗办理中案件尚未记录阶段</p>`;
@@ -807,8 +916,26 @@
 
       }
       for(const [chart,scope,kind] of [['#caseDistribution','social','status'],['#executionDistribution','social','execution'],['#bankStatusChart','bank','status'],['#bankExecutionChart','bank','execution']]) {
-        $(chart).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('circle[data-status-filter]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
-        $(chart).addEventListener('click',e=>{const item=e.target.closest('[data-status-filter]');if(!item)return;const filter=$(scope==='social'?'#statusFilter':'#bankChartFilter'),type=$(scope==='social'?'#socialFilterKind':'#bankFilterKind');filter.value=type.value===kind&&filter.value===item.dataset.statusFilter?'all':item.dataset.statusFilter;type.value=kind;$(scope==='social'?'#clearSocialFilter':'#clearBankFilter').hidden=filter.value==='all';if(scope==='social'){casePage=1;renderCases();renderInsights();}else{renderBankAll();}});
+        $(chart).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-ring-part=arc][data-status-filter]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
+        $(chart).addEventListener('click',e=>{const item=e.target.closest('[data-status-filter]');if(!item)return;const filter=$(scope==='social'?'#statusFilter':'#bankChartFilter'),type=$(scope==='social'?'#socialFilterKind':'#bankFilterKind');filter.value=type.value===kind&&filter.value===item.dataset.statusFilter?'all':item.dataset.statusFilter;type.value=kind;$(scope==='social'?'#clearSocialFilter':'#clearBankFilter').hidden=filter.value==='all';if(scope==='social'){casePage=1;renderCases();renderInsights();}else{renderBankAll();}restoreRingFocus($(chart),item);});
+      }
+      function restoreRingFocus(chart,item) {
+        if(document.activeElement!==document.body)return;
+        const name=item.dataset.statusFilter??item.dataset.ringValue;
+        $$('[data-ring-part=arc]',chart).find(arc=>(arc.dataset.statusFilter??arc.dataset.ringValue)===name)?.focus();
+      }
+      for(const selector of ['#bankPrincipalChart','#bankFeeChart']){
+        const chart=$(selector);
+        chart.addEventListener('keydown',e=>{
+          if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-ring-part=arc][data-ring-value]')){
+            e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+          }
+        });
+        chart.addEventListener('click',e=>{
+          const item=e.target.closest('[data-ring-value]');if(!item)return;
+          chart.dataset.selection=chart.dataset.selection===item.dataset.ringValue?'':item.dataset.ringValue;
+          renderBankAll();restoreRingFocus(chart,item);
+        });
       }
       $('#clearSocialFilter').addEventListener('click',()=>{$('#statusFilter').value='all';$('#clearSocialFilter').hidden=true;casePage=1;renderCases();renderInsights();});
       $('#clearBankFilter').addEventListener('click',()=>{$('#bankChartFilter').value='all';$('#clearBankFilter').hidden=true;renderBankAll();});
@@ -857,14 +984,137 @@
         return segments;
       }
 
-      function progressAttention(items) {
-        const today=todayISO(),points=items.filter(s=>s.type==='point'&&s.start>=today).sort((a,b)=>a.start.localeCompare(b.start)),ranges=items.filter(s=>s.type==='range'&&s.status!=='已完成'&&s.start<=today).sort((a,b)=>a.end.localeCompare(b.end)),point=points[0];
-        return `<h2 class="attention-title">需要关注</h2><div class="attention-grid">${point?`<div class="progress-card"><span class="muted">即将发生</span><strong>${esc(point.name)}</strong>${formatDate(point.start)} · ${point.start===today?'今日':`剩余 ${Math.round((parseDate(point.start)-parseDate(today))/DAY)} 天`}</div>`:''}${ranges.map(s=>{const days=Math.round((parseDate(s.end)-parseDate(today))/DAY);return `<div class="progress-card"><span class="muted">长期期限</span><strong>${esc(s.name)}</strong>${formatDate(s.start)} — ${formatDate(s.end)}<div class="recovery-track"><span style="width:${rangeProgress(s.start,s.end)}%"></span></div><span class="muted">${days<0?`已逾期 ${-days} 天`:days===0?'今日到期':`剩余 ${days} 天`}</span></div>`;}).join('')}${!point&&!ranges.length?'<div class="muted">暂无需要关注的事项</div>':''}</div>${ranges.length?'<p class="attention-note">期限进度表示时间经过比例，不代表实际办案完成度。</p>':''}`;
+      function historyEventTitle(name, status, tag='') {
+        const color = {'未开始':'#ff8181','未完成':'#ff8181','已完成':'#7ad9a5','进行中':'#83beff'}[status] || '#c3ccd5';
+        return `<div class="history-event-title" style="--history-status-color:${color}"><span class="history-dot" role="img" aria-label="${esc(status || '未标记状态')}"></span><strong>${esc(name)}</strong>${tag}</div>`;
+      }
+
+      let revealedHistoryCard, historyDrag, suppressHistoryClick = false;
+      function revealHistoryCard(card) {
+        revealedHistoryCard?.removeAttribute('data-revealed');
+        revealedHistoryCard = card;
+        card?.setAttribute('data-revealed', '');
+      }
+
+      document.addEventListener('pointerdown', e=>{
+        suppressHistoryClick = false;
+        const face = e.target.closest('.history-day-face');
+        if (!face || !e.isPrimary || e.button!==0) return;
+        const transform = getComputedStyle(face).transform;
+        const offset = transform==='none' ? 0 : new DOMMatrixReadOnly(transform).m41;
+        historyDrag = {face, card:face.parentElement, id:e.pointerId, x:e.clientX, y:e.clientY, offset, dragging:false};
+      });
+      document.addEventListener('pointermove', e=>{
+        const drag = historyDrag;
+        if (!drag || drag.id!==e.pointerId) return;
+        const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+        if (!drag.dragging) {
+          if (Math.abs(dy)>8 && Math.abs(dy)>Math.abs(dx)) { historyDrag=null; return; }
+          if (Math.abs(dx)<8 || (dx>0 && drag.offset>=0)) return;
+          drag.dragging = true;
+          drag.face.setPointerCapture(e.pointerId);
+          if (revealedHistoryCard!==drag.card) revealHistoryCard(null);
+          drag.card.classList.add('is-dragging');
+        }
+        drag.card.style.setProperty('--swipe-offset', `${Math.max(-76,Math.min(0,drag.offset+dx))}px`);
+      });
+      function finishHistorySwipe(e) {
+        const drag = historyDrag;
+        if (!drag || drag.id!==e.pointerId) return;
+        historyDrag = null;
+        if (!drag.dragging) return;
+        suppressHistoryClick = e.type==='pointerup';
+        drag.card.classList.remove('is-dragging');
+        drag.card.style.removeProperty('--swipe-offset');
+        if (e.type==='pointerup') revealHistoryCard(drag.offset+e.clientX-drag.x<=-38 ? drag.card : null);
+      }
+      document.addEventListener('pointerup', finishHistorySwipe);
+      document.addEventListener('pointercancel', finishHistorySwipe);
+      let historyWheel;
+      document.addEventListener('wheel', e=>{
+        const card=e.target.closest('.history-day-face')?.parentElement;
+        if (!card || e.ctrlKey || Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        if (historyWheel?.card!==card || e.timeStamp-historyWheel.time>180) historyWheel={card,distance:0,time:e.timeStamp};
+        historyWheel.time=e.timeStamp;
+        historyWheel.distance+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?76:1);
+        if (historyWheel.distance>=28 && revealedHistoryCard!==card) revealHistoryCard(card);
+        if (historyWheel.distance<=-28 && revealedHistoryCard===card) revealHistoryCard(null);
+      }, {passive:false});
+      document.addEventListener('click', e=>{
+        if (suppressHistoryClick && e.detail) { suppressHistoryClick=false; e.stopImmediatePropagation(); return; }
+        const button=e.target.closest('.history-delete');
+        if (button) chooseHistoryDeletion(button.closest('.history-day'));
+        else revealHistoryCard(null);
+      }, true);
+      document.addEventListener('dblclick', e=>{
+        const face=e.target.closest('[data-history-edit]');
+        if (face) editHistoryEvent(face);
+      });
+      function editHistoryEvent(face) {
+        const id=face.dataset.historyEdit;
+        if (face.closest('#bankGanttShell')) openBankEventForm(id);
+        else openStageForm(id);
+      }
+      document.addEventListener('keydown', e=>{
+        const card=e.target.closest('.history-day');
+        if (e.key==='Escape' && revealedHistoryCard?.isConnected) {
+          revealedHistoryCard.querySelector('.history-event-face').focus();
+          revealHistoryCard(null);
+        } else if (card && e.target.matches('.history-event-face')) {
+          if (e.key==='Enter' || e.key===' ') { e.preventDefault(); editHistoryEvent(e.target); }
+          if (e.key==='Delete' || e.key==='ArrowLeft') { e.preventDefault(); revealHistoryCard(card); card.querySelector('.history-delete').focus(); }
+        }
+      });
+
+      function chooseHistoryDeletion(card) {
+        const bank=Boolean(card.closest('#bankGanttShell'));
+        const ids=$$('[data-history-edit]',card).map(el=>el.dataset.historyEdit);
+        if (ids.length===1) { deleteHistoryEvent(ids[0],bank); return; }
+        const dialog=$('#historyDeleteDialog'), select=$('#historyDeleteChoice');
+        const items=bank ? findBankCase(selectedBankCaseId)?.item.events : findCase(selectedGanttCaseId)?.stages;
+        select.replaceChildren(...ids.map(id=>new Option(items?.find(item=>item.id===id)?.name || '未命名事项',id)));
+        dialog.dataset.bank=String(bank);
+        revealHistoryCard(null);
+        dialog.showModal();
+      }
+      $('#historyDeleteDialog').addEventListener('close', e=>{
+        if (e.target.returnValue==='delete') deleteHistoryEvent($('#historyDeleteChoice').value,e.target.dataset.bank==='true');
+        e.target.returnValue='';
+      });
+
+      function deleteHistoryEvent(id, bank) {
+        const found=bank ? findBankCase(selectedBankCaseId) : null;
+        const c=bank ? found?.item : findCase(selectedGanttCaseId);
+        const key=bank ? 'events' : 'stages';
+        const event=c?.[key].find(item=>item.id===id);
+        if (!event || !confirm(`确定删除“${event.name}”吗？`)) return;
+        c[key]=c[key].filter(item=>item.id!==id);
+        const owner=bank ? found.batch : c;
+        owner.updatedAt=new Date().toISOString();
+        const saved=bank ? saveBankBatches() : saveCases();
+        renderAll();
+        if (saved) toast('事项已删除');
+      }
+
+      function attentionTags(items) {
+        const today = todayISO();
+        const nextDate = items.reduce((date, item) => item.type==='point' && item.start>=today && (!date || item.start<date) ? item.start : date, '');
+        const tags = new Map();
+        for (const item of items) {
+          const point = item.type==='point' && item.start===nextDate;
+          const range = item.type==='range' && item.status!=='已完成' && item.start<=today;
+          if (!point && !range) continue;
+          const days = Math.round((parseDate(point ? item.start : item.end)-parseDate(today))/DAY);
+          const label = days<0 ? `已逾期 ${-days} 天` : days>0 ? `剩余 ${days} 天` : point ? '今日' : '今日到期';
+          tags.set(item.id, `<span class="history-days-left" lang="en" title="${label}">${days} Days Left</span>`);
+        }
+        return tags;
       }
       function renderGantt(preserveCaseInfo=false) {
         const shell = $('#ganttShell');
         const c = findCase(selectedGanttCaseId);
-        if (!c) { $('#caseInfo').innerHTML=''; $('#progressCards').innerHTML=''; $('#ganttSummary').innerHTML = ''; shell.innerHTML = '<div class="gantt-empty">请从社会案件选择案件。</div>'; return; }
+        if (!c) { $('#caseInfo').innerHTML=''; $('#ganttSummary').innerHTML = ''; shell.innerHTML = '<div class="gantt-empty">请从社会案件选择案件。</div>'; return; }
         if(!preserveCaseInfo)$('#caseInfo').innerHTML = `<div class="detail-grid">${[['cause','案由'],['caseNumber','案号'],['client','委托人'],['opponent','对方当事人'],['authority','受理机关']].map(([key,label])=>`<label>${label}<input class="field" data-case-field="${key}" value="${esc(c[key]||'')}" maxlength="120"></label>`).join('')}<p id="caseLegacyStatus" ${c.caseStatuses.includes('待确认')?'':'hidden'}>旧状态：${esc(c.legacyStatus||c.status)}，请选择案件状态确认。</p><label>案件状态<select class="select" data-case-status="choice">${c.caseStatuses.length!==1||c.caseStatuses.includes('待确认')?`<option value="" selected>原状态：${esc(c.caseStatuses.join('、'))}（请选择）</option>`:''}${['办理中','已判决','已调解'].map(x=>`<option ${c.caseStatuses.length===1&&c.caseStatuses[0]===x?'selected':''}>${x}</option>`).join('')}</select></label><label>执行状态<select class="select" data-case-field="executionStatus" ${c.caseStatuses.some(x=>['已判决','已调解'].includes(x))?'':'disabled'}>${['未进入执行','申请执行','执行中','终本','执行完毕'].map(x=>`<option ${c.executionStatus===x?'selected':''}>${x}</option>`).join('')}</select><small id="caseExecutionHint" ${c.caseStatuses.some(x=>['已判决','已调解'].includes(x))?'hidden':''}>未判决或调解，不适用</small></label></div>`;
         if(preserveCaseInfo){
           const eligible=c.caseStatuses.some(x=>['已判决','已调解'].includes(x));
@@ -874,12 +1124,10 @@
         }
         const overdue = c.stages.filter(isOverdue).length;
         $('#ganttSummary').innerHTML = `${c.stages.length} 个事项 · ${overdue} 个逾期`;
-        const next=nextSchedule(c), active=c.stages.filter(s=>s.status==='进行中'), deadlines=c.stages.filter(s=>s.type==='range'&&s.status!=='已完成'&&s.start<=todayISO()).sort((a,b)=>a.end.localeCompare(b.end));
-        const deadline=deadlines[0];
-        $('#progressCards').innerHTML = progressAttention(c.stages);
         if (!c.stages.length) { shell.innerHTML = '<div class="gantt-empty">该案件还没有办案阶段，点击“新增阶段”开始规划。</div>'; return; }
         if (progressView==='timeline') {
-          shell.innerHTML = '<h2>案件历程</h2>' + c.stages.slice().sort((a,b)=>b.start.localeCompare(a.start)).map(s=>`<div class="history-row ${isOverdue(s)?'is-overdue':''}"><div class="history-date">${formatDate(s.start)}${s.type==='range'?' — '+formatDate(s.end):''}</div><div><strong>${esc(s.name)}</strong><div class="task-meta">${s.type==='point'?'时间点':'时间段'} · ${esc(s.status)}${isOverdue(s)?' · 已逾期':''}</div>${s.notes?`<div class="task-meta" style="white-space:pre-wrap">${esc(s.notes)}</div>`:''}</div><div class="task-actions"><button class="icon-btn" title="编辑阶段" data-stage-action="edit" data-stage-id="${esc(s.id)}">${icons.edit}</button><button class="icon-btn danger" title="删除阶段" data-stage-action="delete" data-stage-id="${esc(s.id)}">${icons.trash}</button></div></div>`).join('');
+          const tags = attentionTags(c.stages);
+          shell.innerHTML = '<h2>案件历程</h2><p class="attention-note">双击事件编辑。向左滑动或按住卡片向左拖动，可显示删除按钮。</p>' + timelineRows(c.stages,s=>`<div class="history-event ${isOverdue(s)?'is-overdue':''}"><div class="history-event-face" role="button" tabindex="0" aria-label="编辑 ${esc(s.name)}" data-history-edit="${esc(s.id)}">${s.type==='range'?'<div class="history-date">至 '+formatDate(s.end)+'</div>':''}${historyEventTitle(s.name,s.status,tags.get(s.id))}${s.notes?`<div class="task-meta" style="white-space:pre-wrap">${esc(s.notes)}</div>`:''}</div></div>`);
           return;
         }
         const dates = c.stages.flatMap(s => [parseDate(s.start), parseDate(s.end)]);
@@ -923,12 +1171,12 @@
         $('#bankStatusChart').innerHTML=marks?distributionChart(statusGroups,marks,'件案件','bankStatus',false,allCases.length):'<p class="insight-note">暂无银行案件</p>';
         $('#bankExecutionChart').innerHTML=eligible.length?distributionChart(execGroups,eligible.length,'件案件','bankExecution'):'<p class="insight-note">暂无已判决或已调解案件</p>';
         function showMoneyChart(selector,field,paidFn) {
-          const parts=bankRecoveryParts(allCases,field,paidFn);
+          const parts=bankRecoveryParts(allCases.filter(d=>!(d.caseStatuses||[]).includes('撤诉')),field,paidFn);
           const total=money(parts.covered+parts.unpaid+parts.excess);
-          $(selector).innerHTML=total?distributionChart([{name:'已收（目标内）',color:'#2f7d64',count:parts.covered},{name:'未收',color:'#b6c1cb',count:parts.unpaid},{name:'超额回款',color:'#b4771f',count:parts.excess}],total,'元',false,true):'<p class="insight-note">总额及回款均为零，暂无比例</p>';
+          $(selector).innerHTML=total?distributionChart([{name:'已收（目标内）',color:'#2f7d64',count:parts.covered},{name:'未收',color:'#b6c1cb',count:parts.unpaid},{name:'超额回款',color:'#b4771f',count:parts.excess}],total,'元',false,true,total,$(selector).dataset?.selection):'<p class="insight-note">总额及回款均为零，暂无比例</p>';
         }
         showMoneyChart('#bankPrincipalChart','amount',caseRecovered);showMoneyChart('#bankFeeChart','lawyerFee',caseLawyerFeeRecovered);
-        renderBankList();renderBankSelect();renderBankGantt();
+        renderBankList();renderBankGantt();
       }
 
       let bankStackId = null, bankTurn = null, bankDrag = null;
@@ -959,26 +1207,18 @@
       function bankStackCard(b) {
         const filter=$('#bankChartFilter').value,kind=$('#bankFilterKind').value;
         const visible=b.defendants.filter(d=>filter==='all'||(kind==='status'?(d.caseStatuses||[]).includes(filter):(d.caseStatuses||[]).some(x=>['已判决','已调解'].includes(x))&&(d.executionStatus||'未记录')===filter));
-        return `<article class="bank-stack-card" style="--bank-card-color:hsl(${bankCardHue(b)} 42% 32%)"><header class="bank-stack-head"><div class="bank-stack-grip" title="上下拖动切换分组"><strong>${esc(b.branch)} · ${esc(b.loanType)}</strong><small>被告案件 ${visible.length} 件${filter!=='all'?'（筛选结果）':''}</small></div><div class="actions"><button class="btn btn-sm" data-bank-action="add" data-id="${esc(b.id)}">＋ 新增案件</button><button class="icon-btn" aria-label="编辑分组" title="编辑分组" data-bank-action="edit" data-id="${esc(b.id)}">${icons.edit}</button><button class="icon-btn danger" aria-label="删除分组" title="删除分组" data-bank-action="delete" data-id="${esc(b.id)}">${icons.trash}</button></div></header><div class="bank-stack-body">${visible.length?visible.map(d=>`<div class="bank-stack-case" tabindex="0" role="button" aria-label="按回车查看案件详情" data-bank-case-id="${esc(d.id)}"><div><strong>${shown(d.name,'未填写被告')}</strong><div class="case-sub">${shown(d.caseNo,'暂无案号')}</div></div>${recoverySummary('标的回款',money(d.amount),caseRecovered(d))}${recoverySummary('律师费回款',money(d.lawyerFee),caseLawyerFeeRecovered(d))}</div>`).join(''):'<p class="insight-note">该分组尚未录入被告案件</p>'}</div></article>`;
-      }
-
-      function renderBankSelect() {
-        const select=$('#bankGanttSelect'),query=$('#bankGanttSearch').value.trim().toLowerCase(),all=bankBatches.flatMap(b=>b.defendants.map(d=>({batch:b,item:d}))).filter(({batch,item})=>[batch.branch,batch.loanType,item.name,item.caseNo,item.handlerName].join(' ').toLowerCase().includes(query));
-        if(!all.length){selectedBankCaseId=null;select.innerHTML='<option>暂无被告案件</option>';select.disabled=true;$('#addBankEventBtn').disabled=true;return;}
-        if(!all.some(({item})=>item.id===selectedBankCaseId))selectedBankCaseId=all[0].item.id;select.disabled=false;$('#addBankEventBtn').disabled=false;
-        select.innerHTML=all.map(({batch,item})=>`<option value="${esc(item.id)}" ${item.id===selectedBankCaseId?'selected':''}>${esc(batch.branch)} · ${esc(batch.loanType)} · ${shown(item.name,'未填写被告')}</option>`).join('');
+        return `<article class="bank-stack-card" style="--bank-card-color:hsl(${bankCardHue(b)} 42% 32%)"><header class="bank-stack-head"><div class="bank-stack-grip" title="上下拖动切换分组"><strong>${esc(b.branch)} · ${esc(b.loanType)}</strong><small>被告案件 ${visible.length} 件${filter!=='all'?'（筛选结果）':''}</small></div><div class="actions"><button class="btn btn-sm" data-bank-action="add" data-id="${esc(b.id)}">＋ 新增案件</button><button class="icon-btn" aria-label="编辑分组" title="编辑分组" data-bank-action="edit" data-id="${esc(b.id)}">${icons.edit}</button><button class="icon-btn danger" aria-label="删除分组" title="删除分组" data-bank-action="delete" data-id="${esc(b.id)}">${icons.trash}</button></div></header><div class="bank-stack-body">${visible.length?visible.map(d=>`<div class="bank-stack-case" tabindex="0" aria-label="按回车查看案件详情" data-bank-case-id="${esc(d.id)}"><div><strong>${shown(d.name,'未填写被告')}</strong><div class="case-sub">${shown(d.caseNo,'暂无案号')}</div></div>${recoverySummary('标的回款',money(d.amount),caseRecovered(d))}${recoverySummary('律师费回款',money(d.lawyerFee),caseLawyerFeeRecovered(d))}<button class="icon-btn danger" data-delete-bank-case="${esc(d.id)}" aria-label="删除被告案件" title="删除案件">${icons.trash}</button></div>`).join(''):'<p class="insight-note">该分组尚未录入被告案件</p>'}</div></article>`;
       }
 
       function renderBankGantt() {
         const shell=$('#bankGanttShell'),found=findBankCase(selectedBankCaseId);
-        if(!found){$('#bankProgressCards').innerHTML='';$('#bankGanttSummary').innerHTML='';shell.innerHTML='<div class="gantt-empty">没有匹配的被告案件，请调整搜索条件或新增案件。</div>';return;}
+        $('#addBankEventBtn').disabled=$('#bankCaseRecovery').disabled=!found;
+        if(!found){$('#bankCaseInfo').innerHTML='';$('#bankGanttSummary').innerHTML='';shell.innerHTML='<div class="gantt-empty">请从银行案件选择案件。</div>';return;}
         const d=found.item; if(!$('#bankCaseInfo').contains(document.activeElement))$('#bankCaseInfo').innerHTML=`<div class="detail-grid">${[['name','被告姓名 / 名称'],['caseNo','案号'],['phone','联系方式'],['address','地址'],['handlerName','银行经办人'],['amount','标的额（元）'],['lawyerFee','律师费（元）'],['notes','案件备注']].map(([key,label])=>`<label>${label}<input class="field" ${['amount','lawyerFee'].includes(key)?'type="number" min="0" step="0.01"':''} data-bank-field="${key}" value="${esc(d[key]??'')}"></label>`).join('')}<label>案件状态<select class="select" data-bank-field="caseStatuses">${d.caseStatuses?.length!==1?`<option value="">原状态：${esc(d.caseStatuses?.join('、')||d.status||'未记录')}（请选择）</option>`:''}${['办理中','已判决','已调解','撤诉'].map(x=>`<option ${d.caseStatuses?.length===1&&d.caseStatuses[0]===x?'selected':''}>${x}</option>`).join('')}</select></label><label>执行状态<select class="select" data-bank-field="executionStatus" ${d.caseStatuses?.some(x=>['已判决','已调解'].includes(x))?'':'disabled'}>${['未进入执行','申请执行','执行中','终本','执行完毕'].map(x=>`<option ${d.executionStatus===x?'selected':''}>${x}</option>`).join('')}</select></label></div>`;
-        const events=found.item.events||[],overdue=events.filter(isOverdue).length,progress=events.length?Math.round(events.reduce((s,e)=>s+bankEventProgress(e),0)/events.length):0,recovered=caseRecovered(found.item);
-        $('#bankGanttSummary').innerHTML=`<strong>${progress}%</strong> 事件完成度<br>标的回款 ${currency(recovered)} · 待收律师费 ${currency(caseLawyerFeeOutstanding(found.item))}`;
-        const next=nextSchedule({events}),active=events.filter(e=>e.type==='range'&&e.status==='进行中'),deadline=events.filter(e=>e.type==='range'&&e.status!=='已完成'&&e.start<=todayISO()).sort((a,b)=>a.end.localeCompare(b.end))[0];
-        $('#bankProgressCards').innerHTML = progressAttention(events);
+        const events=found.item.events||[],overdue=events.filter(isBankEventOverdue).length;
+        $('#bankGanttSummary').textContent=`${events.length} 个事项 · ${overdue} 个逾期`;
         if(!events.length){shell.innerHTML='<div class="gantt-empty">该被告案件还没有进度事件，可添加时间点或时间段开始跟踪。</div>';return;}
-        if(bankProgressView==='timeline'){shell.innerHTML='<h2>案件历程</h2>'+events.slice().sort((a,b)=>b.start.localeCompare(a.start)).map(e=>`<div class="history-row ${isBankEventOverdue(e)?'is-overdue':''}"><div class="history-date">${formatDate(e.start)}${e.type==='range'?' — '+formatDate(e.end):''}</div><div><strong>${esc(e.name)}</strong><div class="task-meta">${e.type==='point'?'时间点':'时间段'} · ${esc(bankEventStatus(e))}${isBankEventOverdue(e)?' · 已逾期':''}</div>${e.notes?`<div class="task-meta">${esc(e.notes)}</div>`:''}</div><div class="task-actions"><button class="icon-btn" title="编辑事件" data-bank-event-action="edit" data-id="${esc(e.id)}">${icons.edit}</button><button class="icon-btn danger" title="删除事件" data-bank-event-action="delete" data-id="${esc(e.id)}">${icons.trash}</button></div></div>`).join('');return;}
+        if(bankProgressView==='timeline'){const tags=attentionTags(events);shell.innerHTML='<h2>案件历程</h2><p class="attention-note">双击事件编辑。向左滑动或按住卡片向左拖动，可显示删除按钮。</p>'+timelineRows(events,e=>`<div class="history-event ${isBankEventOverdue(e)?'is-overdue':''}"><div class="history-event-face" role="button" tabindex="0" aria-label="编辑 ${esc(e.name)}" data-history-edit="${esc(e.id)}">${e.type==='range'?'<div class="history-date">至 '+formatDate(e.end)+'</div>':''}${historyEventTitle(e.name,bankEventStatus(e),tags.get(e.id))}${e.notes?`<div class="task-meta">${esc(e.notes)}</div>`:''}</div></div>`);return;}
         const dates=events.flatMap(e=>[parseDate(e.start),parseDate(e.end)]),today=parseDate(todayISO());
         let start=new Date(Math.min(...dates.map(d=>d.getTime()),today.getTime())-3*DAY),end=new Date(Math.max(...dates.map(d=>d.getTime()),today.getTime())+4*DAY);
         const rawSpan=Math.round((end-start)/DAY)+1;if(rawSpan<21){const extra=Math.ceil((21-rawSpan)/2);start=new Date(start.getTime()-extra*DAY);end=new Date(end.getTime()+extra*DAY);}
@@ -1110,8 +1350,9 @@
 
       function openCaseProgress(id){if(!findCase(id))return;selectedGanttCaseId=id;$$('.nav-btn').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current');});$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-progress'));renderGantt();window.scrollTo({top:0});}
       $('#caseInfo').addEventListener('change',e=>{const key=e.target.dataset.caseField,c=findCase(selectedGanttCaseId);if(!c)return;if(e.target.dataset.caseStatus){const selected=[e.target.value];if(!['办理中','已判决','已调解'].includes(selected[0]))return;c.caseStatuses=selected;c.status=selected.includes('办理中')?'办理中':'已结案';c.updatedAt=new Date().toISOString();if(!saveCases()){renderAll();return;}renderAll(true);toast('案件状态已保存');return;}if(!['cause','caseNumber','client','opponent','authority','executionStatus'].includes(key))return;const value=e.target.value.trim();if(c[key]===value)return;c[key]=value;c.updatedAt=new Date().toISOString();if(!saveCases()){renderAll();return;}renderAll(true);toast('案件信息已保存');});
-      function openBankCaseProgress(id){if(!findBankCase(id))return;selectedBankCaseId=id;$('#bankGanttSearch').value='';closeModal('bankDrawer');renderBankSelect();$$('.nav-btn').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current');});$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-bank-progress'));renderBankGantt();window.scrollTo({top:0});}
+      function openBankCaseProgress(id){if(!findBankCase(id))return;selectedBankCaseId=id;closeModal('bankDrawer');$$('.nav-btn').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current');});$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-bank-progress'));renderBankGantt();window.scrollTo({top:0});}
       $('#bankTableBody').addEventListener('dblclick',e=>{const row=e.target.closest('[data-bank-case-id]');if(row&&!e.target.closest('button'))openBankCaseProgress(row.dataset.bankCaseId);});
+      $('#bankTableBody').addEventListener('click',e=>{const btn=e.target.closest('[data-delete-bank-case]');if(!btn)return;const found=findBankCase(btn.dataset.deleteBankCase);if(!found)return;if(!confirm(`确定删除被告案件“${found.item.name||found.item.caseNo||'未命名案件'}”吗？其回款与进度记录也会删除。`))return;found.batch.defendants=found.batch.defendants.filter(d=>d.id!==found.item.id);found.batch.updatedAt=new Date().toISOString();if(!saveBankBatches()){renderAll();return;}renderAll();toast('被告案件已删除');});
       $('#bankTableBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-bank-case-id]')){e.preventDefault();openBankCaseProgress(e.target.dataset.bankCaseId);}});
       $('#bankCaseInfo').addEventListener('change',e=>{const found=findBankCase(selectedBankCaseId),key=e.target.dataset.bankField;if(!found||!key)return;let value=e.target.value.trim();if(key==='caseStatuses'){if(!['办理中','已判决','已调解','撤诉'].includes(value))return;value=[value];}else if(['amount','lawyerFee'].includes(key)){if(value!==''&&(!Number.isFinite(Number(value))||Number(value)<0)){toast('金额不能为负数','error');return;}value=money(value);}else if(!['name','caseNo','phone','address','handlerName','notes','executionStatus'].includes(key))return;found.item[key]=value;found.batch.updatedAt=new Date().toISOString();if(!saveBankBatches()){renderAll();return;}renderAll();toast('案件信息已保存');});
       $('#bankUpcomingList').addEventListener('click',e=>{const btn=e.target.closest('[data-bank-upcoming]');if(btn)openBankCaseProgress(btn.dataset.bankUpcoming);});
@@ -1123,7 +1364,7 @@
       $('#caseTableBody').addEventListener('dblclick',e=>{if(e.target.closest('button'))return;const row=e.target.closest('[data-case-id]');if(row)openCaseProgress(row.dataset.caseId);});
       $('#caseTableBody').addEventListener('keydown',e=>{if(e.key==='Enter' && e.target.matches('[data-case-id]')){e.preventDefault();openCaseProgress(e.target.dataset.caseId);}});
       $('#caseTableBody').addEventListener('click',e=>{const btn=e.target.closest('[data-action]');if(!btn)return;const{id,action}=btn.dataset;if(action==='progress')openCaseProgress(id);if(action==='delete'){const c=findCase(id);if(confirm(`确定删除案件“${c.cause || c.caseNumber || '未命名案件'}”吗？该案件的全部阶段也会一并删除。`)){cases=cases.filter(x=>x.id!==id);if(!saveCases()){renderAll();return;}renderAll();toast('案件已删除');}}});
-      $('#ganttShell').addEventListener('click',e=>{const el=e.target.closest('[data-stage-action]');if(!el)return;const id=el.dataset.stageId;if(el.dataset.stageAction==='edit')openStageForm(id);else if(confirm('确定删除这个办案阶段吗？')){const c=findCase(selectedGanttCaseId);c.stages=c.stages.filter(s=>s.id!==id);c.updatedAt=new Date().toISOString();if(!saveCases()){renderAll();return;}renderAll();toast('办案阶段已删除');}});
+      $('#ganttShell').addEventListener('click',e=>{const el=e.target.closest('[data-stage-action]');if(!el)return;const id=el.dataset.stageId;if(el.dataset.stageAction==='edit')openStageForm(id);else deleteHistoryEvent(id,false);});
       function paintBankTurn(turn, position) {
         turn.position=position;
         turn.front.style.transform=`translateY(${-position}px)`;
@@ -1226,7 +1467,7 @@
         }});
       $('#bankTableBody').addEventListener('click',e=>{const btn=e.target.closest('[data-bank-action]');if(!btn)return;const b=findBankBatch(btn.dataset.id),action=btn.dataset.bankAction;if(action==='select'){selectBankStack(b.id,Number(btn.dataset.step)||1);}if(action==='add')openDefendantForm(null,b.id);if(action==='edit')openBankBatchForm(b.id);if(action==='delete'&&confirm(`确定删除“${b.branch} · ${b.loanType}”分组吗？组内被告案件、回款和进度将一并删除。`)){bankBatches=bankBatches.filter(x=>x.id!==b.id);if(!saveBankBatches()){renderAll();return;}renderAll();toast('银行案件分组已删除');}});
       $('#bankDrawerBody').addEventListener('click',e=>{const add=e.target.closest('[data-add-defendant]'),progress=e.target.closest('[data-bank-case-progress]'),recovery=e.target.closest('[data-recovery-action]'),action=e.target.closest('[data-defendant-action]');if(add){const id=add.dataset.addDefendant;closeModal('bankDrawer');openDefendantForm(null,id);}if(progress)openBankCaseProgress(progress.dataset.bankCaseProgress);if(recovery){closeModal('bankDrawer');openRecoveryModal(recovery.dataset.id);}if(action){const b=findBankBatch(selectedBankBatchId),d=b.defendants.find(x=>x.id===action.dataset.id);if(action.dataset.defendantAction==='edit'){closeModal('bankDrawer');openDefendantForm(d.id);}else if(confirm(`确定删除被告案件“${d.name||d.caseNo||'未命名案件'}”吗？其回款与进度记录也会删除。`)){b.defendants=b.defendants.filter(x=>x.id!==d.id);b.updatedAt=new Date().toISOString();if(!saveBankBatches()){renderAll();return;}renderAll();renderBankDrawer(b.id);toast('被告案件已删除');}}});
-      $('#bankGanttShell').addEventListener('click',e=>{const el=e.target.closest('[data-bank-event-action]');if(!el)return;const found=findBankCase(selectedBankCaseId),event=found.item.events.find(x=>x.id===el.dataset.id);if(el.dataset.bankEventAction==='edit')openBankEventForm(event.id);else if(confirm(`确定删除进度事件“${event.name}”吗？`)){found.item.events=found.item.events.filter(x=>x.id!==event.id);found.batch.updatedAt=new Date().toISOString();if(!saveBankBatches()){renderAll();return;}renderAll();toast('进度事件已删除');}});
+      $('#bankGanttShell').addEventListener('click',e=>{const el=e.target.closest('[data-bank-event-action]');if(!el)return;const found=findBankCase(selectedBankCaseId),event=found.item.events.find(x=>x.id===el.dataset.id);if(el.dataset.bankEventAction==='edit')openBankEventForm(event.id);else deleteHistoryEvent(el.dataset.id,true);});
       $('#recoveryHistory').addEventListener('click',e=>{const btn=e.target.closest('[data-payment-delete]');if(!btn)return;const found=findBankCase(recoveryCaseId),payment=found.item.payments.find(p=>p.id===btn.dataset.paymentDelete);if(confirm(`确定删除 ${formatDate(payment.date)} 的回款记录 ${currency(payment.amount)} 吗？`)){found.item.payments=found.item.payments.filter(p=>p.id!==payment.id);found.batch.updatedAt=new Date().toISOString();if(!saveBankBatches()){renderAll();return;}renderAll();renderRecoveryModal();toast('回款记录已删除');}});
       $('#addCaseBtn').addEventListener('click',()=>openCaseForm());
       $('#addStageBtn').addEventListener('click',()=>openStageForm());
@@ -1238,8 +1479,6 @@
       $('#bankSearchInput').addEventListener('input',renderBankList);
       $('#bankBranchFilter').addEventListener('change',renderBankList);
       for(const [id,view] of [['timelineView','timeline'],['ganttView','gantt']]) $('#'+id).addEventListener('click',()=>{progressView=view;$('#timelineView').setAttribute('aria-pressed',view==='timeline');$('#ganttView').setAttribute('aria-pressed',view==='gantt');renderGantt();});
-      $('#bankGanttSelect').addEventListener('change',e=>{selectedBankCaseId=e.target.value;renderBankGantt();});
-      $('#bankGanttSearch').addEventListener('input',()=>{renderBankSelect();renderBankGantt();});
       for(const [id,view] of [['bankTimelineView','timeline'],['bankGanttView','gantt']]) $('#'+id).addEventListener('click',()=>{bankProgressView=view;$('#bankTimelineView').setAttribute('aria-pressed',view==='timeline');$('#bankGanttView').setAttribute('aria-pressed',view==='gantt');renderBankGantt();});
       $('#stageType').addEventListener('change',syncStageType);
       $('#stagePreset').addEventListener('change',e=>{if(!e.target.value)return;const option=e.target.selectedOptions[0];$('#stageName').value=e.target.value;$('#stageType').value=option.dataset.type;syncStageType();});
